@@ -1,0 +1,9 @@
+@EndUserText.label: 'Service Definition for Viewing Flights'
+@ObjectModel.leadingEntity.name: '/DMO/C_Connection_R'
+define service Ys_flight_r {
+  expose ys_c_connection_r    as Connection;
+  expose ys_c_flight_r        as Flight;
+  expose /DMO/I_Carrier_StdVH as Airline;
+  expose /DMO/I_Airport_StdVH as Airport;
+  expose I_CountryVH          as Country;
+}

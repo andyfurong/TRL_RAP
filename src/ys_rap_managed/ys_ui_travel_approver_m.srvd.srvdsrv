@@ -1,0 +1,12 @@
+@EndUserText.label: 'Service definition for managing travels'
+@ObjectModel.leadingEntity.name: 'YS_C_TRAVEL_APPROVER_M'
+define service Ys_ui_travel_approver_m {
+  expose ys_C_Travel_Approver_M   as Travel;
+  expose ys_c_booking_approver_m  as Booking;
+  expose /DMO/I_Customer_StdVH    as Passenger;
+  expose /DMO/I_Agency_StdVH      as TravelAgency;
+  expose I_CurrencyStdVH          as Currency;
+  expose I_CountryVH              as Country;
+  expose /DMO/I_Overall_Status_VH as OverallStatus;
+  expose /DMO/I_Booking_Status_VH as BookingStatus;
+}

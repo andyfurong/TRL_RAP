@@ -1,0 +1,37 @@
+projection;
+strict ( 2 );
+
+define behavior for ys_c_travel_processor_m alias TravelProcessor
+use etag
+{
+  field (readonly ) TotalPrice;
+
+  use create;
+  use update;
+  use delete;
+
+//  use action acceptTravel;
+//  use action rejectTravel;
+  use action copyTravel;
+  use action calc_totle_price;
+
+  use association _Booking { create; }
+}
+
+define behavior for ys_c_booking_processor_m alias BookingProcessor
+use etag
+{
+  use update;
+
+  use association _Travel { }
+  use association _BookSupplement { create; }
+}
+
+define behavior for ys_c_booksuppl_processor_m alias BookSupplProcessor
+use etag
+{
+  use update;
+
+  use association _Travel { }
+  use association _Booking { }
+}

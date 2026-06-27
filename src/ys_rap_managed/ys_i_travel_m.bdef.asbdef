@@ -1,0 +1,135 @@
+managed implementation in class ys_bp_travel_m unique;
+strict ( 2 );
+
+define behavior for ys_i_travel_m alias travel
+implementation in class ys_bp_travel_m unique
+persistent table yst_travel_m
+with additional save
+lock master
+early numbering
+authorization master ( none )
+etag master last_changed_at
+{
+  // administrative fields: read only
+  field ( readonly ) last_changed_at, last_changed_by, created_at, created_by;
+
+  // mandatory fields that are required to create a travel
+  field ( mandatory ) agency_id, customer_id, begin_date, end_date, overall_status, booking_fee, currency_code;
+
+  // Semantic Key field, which is readonly for the consumer, value is assigned in early numbering
+  field ( readonly ) travel_id;
+
+  // mapping entity's field types with table field types
+  mapping for yst_travel_m corresponding;
+
+  // standard operations for travel entity
+  create;
+  update;
+  delete;
+  association _Booking { create ( features : instance ); }
+
+  // instance action and dynamic action control
+  action ( features : instance ) acceptTravel result [1] $self;
+  action ( features : instance ) rejectTravel result [1] $self;
+  action ( features : instance ) calc_totle_price result [1] $self;
+
+  // internal action that is called by determinations
+  internal action ReCalcTotalPrice;
+
+  // instance factory action for copying travel instances
+  factory action copyTravel [1];
+
+  // validations
+  validation validateCustomer on save { create; field customer_id; }
+  validation validateAgency on save { create; field agency_id; }
+  validation validateDates on save { create; field begin_date, end_date; }
+  validation validateStatus on save { create; field overall_status; }
+  validation validateCurrencyCode on save { create; field currency_code; }
+  validation validateBookingFee   on save { create; field booking_fee; }
+
+
+  determination calculateTotalPrice on modify { create; field booking_fee, currency_code; }
+//  side effects {
+//    field booking_fee affects field total_price;
+//    field currency_code affects field total_price;
+//  }
+}
+
+define behavior for ys_i_booking_m alias booking
+implementation in class ys_bp_booking_m unique
+persistent table yst_booking_m
+lock dependent by _Travel
+authorization dependent by _Travel
+etag master last_changed_at
+early numbering
+{
+  // administrative fields: read only
+  field ( readonly ) last_changed_at;
+
+  // static field control
+  field ( mandatory ) carrier_id, connection_id, flight_date, booking_status;
+  field ( readonly ) travel_id, booking_id;
+
+  // mapping entity's field types with table field types
+  mapping for yst_booking_m corresponding;
+
+  // Fields that are mandatory for create but should be read-only afterwards
+  field ( mandatory : create, readonly : update ) booking_date, customer_id;
+  field ( mandatory ) currency_code;
+
+  // standard operations for booking entity
+  update;
+//  delete;
+
+  association _Travel { }
+
+// create booking supplement by association
+  association _BookSupplement { create ( features : instance ); }
+    // validations
+  validation validateStatus on save { create; field booking_status; }
+  validation validateCustomer     on save { create; field customer_id; }
+  validation validateConnection   on save { create; field carrier_id, connection_id, flight_date; }
+  validation validateCurrencyCode on save { create; field currency_code; }
+  validation validateFlightPrice  on save { create; field flight_price; }
+
+  // determination for calculation of total flight price
+  determination calculateTotalPrice on modify { create; field flight_price, currency_code; }
+//  side effects {
+//    field flight_price affects field _Travel.total_price;
+//    field currency_code affects field _Travel.total_price;
+//  }
+}
+
+define behavior for ys_i_booksuppl_m alias booksuppl
+implementation in class ys_bp_bookingsupplement_m unique
+persistent table yst_booksuppl_m
+//with unmanaged save
+lock dependent by _Travel
+authorization dependent by _Travel
+etag master last_changed_at
+early numbering
+{
+  // administrative fields: read only
+  field ( readonly ) last_changed_at;
+
+  // static field control
+  field ( mandatory ) price, supplement_id, currency_code;
+  field ( readonly ) travel_id, booking_id, booking_supplement_id;
+
+  // mapping entity's field types with table field types
+  mapping for yst_booksuppl_m corresponding;
+
+  // standard operations for booking supplement entity
+  update;
+//  delete;
+  // determination for calculation of total suppl. price
+  determination calculateTotalPrice on modify { create; field price, currency_code; }
+
+  // validations
+  validation validateCurrencyCode on save { create; field currency_code; }
+  validation validateSupplement   on save { create; field supplement_id; }
+  validation validatePrice        on save { create; field price; }
+
+  association _Travel;
+  association _Booking;
+}

@@ -1,0 +1,10 @@
+@EndUserText.label: 'Service Definition for Travel'
+@ObjectModel: {
+  leadingEntity: {
+    name: 'YS_C_TRAVEL_ANA'
+  }
+}
+define service Ys_ui_travel_04_ana
+  provider contracts odata_v4_ui {
+  expose ys_c_travel_ana as Travel;
+}

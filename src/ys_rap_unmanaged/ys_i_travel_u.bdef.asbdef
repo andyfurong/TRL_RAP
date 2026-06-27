@@ -1,0 +1,27 @@
+unmanaged implementation in class zbp_s_i_travel_u unique;
+strict ( 2 );
+
+define behavior for ys_i_travel_u alias Travel
+//late numbering
+lock master
+authorization master ( instance )
+//etag master <field_name>
+{
+  create ( authorization : global );
+  update;
+  delete;
+  field ( readonly ) TravelID;
+  association _Booking { create; }
+}
+
+define behavior for ys_i_booking_u alias Booking
+//late numbering
+lock dependent by _Travel
+authorization dependent by _Travel
+//etag master <field_name>
+{
+  update;
+  delete;
+  field ( readonly ) TravelID, BookingID;
+  association _Travel;
+}
